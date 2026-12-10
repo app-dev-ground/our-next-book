@@ -309,7 +309,7 @@ section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .who .tag i, .ests i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
 .stars { color: var(--star); letter-spacing: 1px; font-size: 13px; white-space: nowrap; }
 .stars .off { color: var(--surface-2); }
-.stars .hstar { background: linear-gradient(90deg, var(--star) 50%, var(--surface-2) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stars .hstar { background: linear-gradient(90deg, var(--star) var(--pct, 50%), var(--surface-2) var(--pct, 50%)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .note { font-size: 13px; color: var(--muted); }
 .score { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
 .score .meter { width: 88px; }
@@ -1452,21 +1452,32 @@ function parseRSS(text) {
     year: tx(it, "book_published"),
     added: Date.parse(tx(it, "user_read_at") || tx(it, "user_date_added")) || 0,
     pages: parseInt(tx(it, "num_pages"), 10) || 0
-  })).filter((b) => b.title);
+  })).filter((b) => b.title).map((b) => ({ ...b, rating: reviewRating(b.review, b.rating) }));
   const chTitle = tx(chan, "title");
   const owner = (chTitle.match(/^(.*?)'s bookshelf/i) || [])[1] || "";
   return { owner, books };
 }
-// Goodreads allows half stars. Read the number if the widget states it ("2.5 of 5 stars"), else count star images, half ones as 0.5.
+// Goodreads allows half stars. Read the number if the widget states it, else count star images: a gr_flat_red_star_50pct.png counts as half.
 function widgetStars(el) {
   const said = [el, ...el.querySelectorAll("[title],[alt],[aria-label]")].map((x) => [x.getAttribute("title"), x.getAttribute("alt"), x.getAttribute("aria-label")].join(" ")).join(" ") + " " + el.textContent;
-  const m = said.match(/\b([0-5](?:\.5)?)\s*(?:of|out of|\/)\s*5/i) || said.match(/rated it\s+([0-5](?:\.5)?)/i);
-  if (m) return +m[1];
+  const m = said.match(/\b([0-5](?:\.\d{1,2})?)\s*(?:of|out of|\/)\s*5/i) || said.match(/rated it\s+([0-5](?:\.\d{1,2})?)/i);
+  if (m) return halfStar(m[1]);
   let n = 0;
-  for (const i of el.querySelectorAll("img, span, i")) { const c = (i.getAttribute("src") || "") + " " + (i.getAttribute("class") || ""); if (/half/i.test(c)) n += 0.5; else if (/star_active|staticStar p10|star-full|\bon\b/.test(c)) n += 1; }
+  for (const i of el.querySelectorAll("img, span, i")) { const c = (i.getAttribute("src") || "") + " " + (i.getAttribute("class") || ""); const pc = c.match(/(\d{1,3})pct/); if (pc) n += Math.min(100, +pc[1]) / 100; else if (/half/i.test(c)) n += 0.5; else if (/star_active|staticStar p10|star-full|\bon\b/.test(c)) n += 1; }
   return Math.min(5, n);
 }
-const halfStar = (v) => { const n = parseFloat(v); return n > 0 ? Math.min(5, Math.round(n * 2) / 2) : 0; };
+const halfStar = (v) => { const n = parseFloat(v); return n > 0 ? Math.min(5, Math.round(n * 4) / 4) : 0; };
+/* Goodreads stars only go in halves, so many readers write the exact rating at the start of the review
+   ("3.75. Cute story", "3.5 stars"). Use that number when it agrees with the stars (within one star),
+   or when it says stars/★//5 outright. */
+function reviewRating(review, stars) {
+  const m = String(review || "").match(/^\s*(?:my\s+)?(?:rating[:\s]*)?([0-5](?:\.\d{1,2})|[0-5])\s*(stars?|★|\/\s*5|out of 5)?(?=$|[\s.,;:!)\-])/i);
+  if (!m) return stars;
+  const v = halfStar(m[1]); if (!v || v === stars) return stars;
+  const said = !!m[2];
+  if (!/\./.test(m[1]) && !said) return stars;
+  return said || (stars && Math.abs(v - stars) < 1) ? v : stars;
+}
 function parseWidget(text) {
   const doc = new DOMParser().parseFromString(text, "text/html");
   const boxes = [...doc.querySelectorAll('[class^="gr_custom_each_container"]')];
@@ -1485,9 +1496,9 @@ function parseWidget(text) {
       rating,
       cover: /nophoto/.test(src) ? "" : src.replace(/\._S[XY]\d+_/, ""),
       review: (q("gr_custom_review")?.textContent || "").trim(),
-      added: i + 1
+      added: 1e6 - i // newest first; bigger = more recent (real dates are > 1e12)
     };
-  }).filter((b) => b.title);
+  }).filter((b) => b.title).map((b) => ({ ...b, rating: reviewRating(b.review, b.rating) }));
   const head = doc.querySelector('[class^="gr_custom_header"]')?.textContent || "";
   const owner = (head.match(/^\s*(.*?)'s (?:bookshelf|books)/i) || [])[1] || "";
   return { owner, books };
@@ -1524,7 +1535,7 @@ function parseCSV(text) {
     added: Date.parse(r[ix("Date Read")] || r[ix("Date Added")] || "") || 0,
     pages: parseInt(r[ix("Number of Pages")], 10) || 0,
     year: r[ix("Original Publication Year")] || r[ix("Year Published")] || ""
-  })).filter((b) => b.title);
+  })).filter((b) => b.title).map((b) => ({ ...b, rating: reviewRating(b.review, b.rating) }));
   return { owner: "", books };
 }
 function parseAny(text) {
@@ -1558,14 +1569,11 @@ async function fetchText(url) {
 }
 /* Goodreads' own embeddable "custom widget" (the same code Goodreads gives you to put a shelf on a blog).
    It loads as a <script> straight from goodreads.com in the visitor's browser, so it works where the RSS feed is refused.
-   Asks for the 250 most recently added books (falls back to 100 if Goodreads refuses the larger list);
-   older saved books are kept by mergeShelf. */
-const WIDGET_BOOKS = 250;
-async function fetchWidget(id, shelf = "read") {
-  try { return await fetchWidgetN(id, shelf, WIDGET_BOOKS); }
-  catch (e) { if (WIDGET_BOOKS <= 100) throw e; return fetchWidgetN(id, shelf, 100); }
-}
-function fetchWidgetN(id, shelf, num) {
+   Goodreads hands out at most 100 books per widget and ignores paging, so a pull asks for the newest 100 and,
+   for bigger shelves, the oldest 100 too. Books saved earlier (and a Goodreads export) are kept by mergeShelf. */
+const WIDGET_BOOKS = 100;
+async function fetchWidget(id, shelf = "read", order = "d") { return fetchWidgetN(id, shelf, WIDGET_BOOKS, order); }
+function fetchWidgetN(id, shelf, num, order = "d") {
   return new Promise((resolve, reject) => {
     const wid = String(Date.now()).slice(-9) + Math.floor(Math.random() * 90 + 10);
     const div = document.createElement("div"); div.id = "gr_custom_widget_" + wid; div.hidden = true; document.body.appendChild(div);
@@ -1584,23 +1592,30 @@ function fetchWidgetN(id, shelf, num) {
     const timer = setTimeout(() => done(new Error("Goodreads took too long to answer")), num > 100 ? 30000 : 15000);
     s.onload = () => setTimeout(() => done(), 60);
     s.onerror = () => done(new Error("Goodreads didn't answer"));
-    s.src = `https://www.goodreads.com/review/custom_widget/${encodeURIComponent(id)}.read?cover_position=left&cover_size=small&num_books=${num}&order=d&shelf=${encodeURIComponent(shelf)}&show_author=1&show_cover=1&show_rating=1&show_review=1&show_tags=0&show_title=1&sort=date_added&widget_id=${wid}`;
+    s.src = `https://www.goodreads.com/review/custom_widget/${encodeURIComponent(id)}.read?cover_position=left&cover_size=small&num_books=${num}&order=${order === "a" ? "a" : "d"}&shelf=${encodeURIComponent(shelf)}&show_author=1&show_cover=1&show_rating=1&show_review=1&show_tags=0&show_title=1&sort=date_added&widget_id=${wid}`;
     document.body.appendChild(s);
   });
 }
-// Keep books from an earlier, longer copy that the widget's most recent 250 don't include.
+// Keep books from an earlier, longer copy (or a Goodreads export) that this pull doesn't include.
 function mergeShelf(fresh, old) {
-  const seen = new Set(fresh.map((b) => b.id || bookKey(b)));
-  const extra = (old || []).filter((b) => !b.hand && !seen.has(b.id || bookKey(b)));
+  const ids = new Set(fresh.map((b) => b.id).filter(Boolean)), keys = new Set(fresh.map(bookKey));
+  const extra = (old || []).filter((b) => !b.hand && !(b.id && ids.has(b.id)) && !keys.has(bookKey(b)));
   return [...fresh, ...extra];
 }
 // One Goodreads pull: the widget first, the RSS feed as a fallback.
 async function pullGoodreads(id, oldBooks) {
-  try { const w = await fetchWidget(id); return { owner: w.owner, books: mergeShelf(w.books, oldBooks), pulled: w.books.length }; }
+  let w;
+  try { w = await fetchWidget(id); }
   catch (e1) {
     try { return await fetchReader(id); }
     catch (e2) { throw e1; }
   }
+  let books = w.books;
+  // a full widget means there may be more: the oldest 100 too (a short pause first, Goodreads refuses rapid requests)
+  if (books.length >= WIDGET_BOOKS) {
+    try { await new Promise((res) => setTimeout(res, Math.min(CONFIG.pullGap, 2500))); const old = await fetchWidget(id, "read", "a"); books = mergeShelf(books, old.books.map((b, i) => ({ ...b, added: i + 1 }))); } catch {}
+  }
+  return { owner: w.owner, books: mergeShelf(books, oldBooks), pulled: books.length };
 }
 async function fetchReader(id) {
   const all = []; const seen = new Set(); let owner = "";
@@ -2326,8 +2341,8 @@ function renderMatches(B) {
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-matchwho]"); if (b) { matchWho = b.dataset.matchwho; renderMatches(computeBlend()); } });
 function stars(n) {
   if (!n) return '<span class="muted" style="font-size:12px">no rating</span>';
-  const full = Math.floor(n), half = n - full >= 0.5 ? 1 : 0;
-  return `<span class="stars" aria-label="${n} of 5 stars">${"★".repeat(full)}${half ? '<span class="hstar">★</span>' : ""}<span class="off">${"★".repeat(5 - full - half)}</span></span>`;
+  const full = Math.floor(n), part = Math.round((n - full) * 100), half = part ? 1 : 0;
+  return `<span class="stars" aria-label="${n} of 5 stars">${"★".repeat(full)}${half ? `<span class="hstar" style="--pct:${part}%">★</span>` : ""}<span class="off">${"★".repeat(5 - full - half)}</span></span>`;
 }
 function hue(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 /* Covers: Open Library first (https://openlibrary.org/dev/docs/api/covers), then the Goodreads image, then a colored spine.
@@ -3131,7 +3146,7 @@ function shelfRatings(book) {
     const fb = rounds.map((h) => (feedback[h.n] || {})[r.uid]).find((x) => x && x.rating);
     if (fb) { res[r.uid] = { rating: fb.rating, src: SRC_LABEL.meeting, s: "meeting" }; continue; }
     const b = r.books.find((x) => normTitle(x.title) === book.key && !x.fromClub);
-    if (st && st.s === "goodreads" && !(b && b.rating && !st.r)) { res[r.uid] = { rating: st.r || 0, src: st.r ? SRC_LABEL.goodreads : "read, no rating", s: "goodreads" }; continue; }
+    if (st && st.s === "goodreads" && !(b && b.rating && !b.hand && b.rating !== st.r)) { res[r.uid] = { rating: st.r || 0, src: st.r ? SRC_LABEL.goodreads : "read, no rating", s: "goodreads" }; continue; }
     if (b) res[r.uid] = { rating: b.rating || 0, src: b.rating ? (b.hand ? "added by hand" : "from Goodreads") : "read, no rating", s: "shelf", fresh: true };
   }
   return res;
@@ -3198,7 +3213,7 @@ function renderShelf() {
     ${rows.map((b) => `<tr><td class="m avgc"><b class="avgn">${b.vals.length ? stars1(b.avg) : "–"}</b>${b.vals.length ? `<span class="muted">${b.vals.length} rating${b.vals.length > 1 ? "s" : ""}</span>` : ""}</td><td class="t"><div class="tcov">${cover(b, "mini")}<div><b>${esc(b.title)}</b><div class="muted" style="font-size:13px">${esc(b.author)}${b.author ? " · " : ""}${esc(b.from)}</div></div></div></td>
       ${cols.map((r) => { const x = b.rs[r.uid]; const v = x ? (x.dnf ? "dnf" : String(x.rating || 0)) : "";
         return `<td class="m rcell${x && x.s === "hand" ? " hand" : ""}" title="${esc(r.name)}: ${x ? esc(x.src) : "not rated yet"}"><label class="rpick"><span class="sr">${esc(r.name)}'s rating for ${esc(b.title)}</span>
-          <select data-rate-key="${esc(b.key)}" data-rate-uid="${esc(r.uid)}">${[["", "–"], ...STEPS.map((n) => [String(n), n + "★"]), ["0", "Read"], ["dnf", "DNF"]].map(([k, l]) => `<option value="${k}"${k === v ? " selected" : ""}>${l}</option>`).join("")}</select>
+          <select data-rate-key="${esc(b.key)}" data-rate-uid="${esc(r.uid)}">${[["", "–"], ...(v && v !== "dnf" && +v > 0 && !STEPS.includes(+v) ? [[v, v + "★"]] : []), ...STEPS.map((n) => [String(n), n + "★"]), ["0", "Read"], ["dnf", "DNF"]].map(([k, l]) => `<option value="${k}"${k === v ? " selected" : ""}>${l}</option>`).join("")}</select>
           <span class="rshow" aria-hidden="true">${rshowHtml(x ? (x.dnf ? "dnf" : x.rating || 0) : null)}</span></label></td>`; }).join("")}
       <td class="del">${b.removable ? `<button class="x" type="button" data-shelfdel="${esc(b.key)}" aria-label="Take ${esc(b.title)} off the club shelf">${I.x}</button>` : ""}</td></tr>`).join("")}
   </tbody></table></div><p class="muted" style="font-size:13px;margin-top:8px">Tap a rating to change it. Ratings set here are underlined and Goodreads refreshes never overwrite them.</p>`
@@ -3666,6 +3681,7 @@ function closeProfile() { const d = $("#profile"); if (d.open) d.close(); }
 $("#profile").addEventListener("close", () => { if (!popping && history.state && history.state.pf) { backPending = true; history.back(); } document.body.style.overflow = ""; profileUid = null; if (profileFrom && document.contains(profileFrom)) profileFrom.focus(); });
 $("#profile").addEventListener("click", (ev) => { if (ev.target.closest("#pfClose, [data-pfback]")) { closeProfile(); return; } if (ev.target === ev.currentTarget) { const b = ev.currentTarget.getBoundingClientRect(); if (ev.clientX < b.left || ev.clientX > b.right || ev.clientY < b.top || ev.clientY > b.bottom) closeProfile(); } });
 document.addEventListener("click", (ev) => { const b = ev.target.closest && ev.target.closest("[data-profile]"); if (b) openProfile(b.getAttribute("data-profile"), b); });
+
 
 /* ===== Claude suggestions (only inside Claude) ===== */
 let sampleFn = null;
