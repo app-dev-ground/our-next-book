@@ -751,7 +751,7 @@ svg.quad .pt { cursor: pointer; outline: none; } svg.quad .pt:focus circle + cir
 .inlinelink:hover { text-decoration-thickness: 2px; transform: none; box-shadow: none; }
 /* a bigger tap area for the stand-alone Privacy and terms links, without moving the text */
 footer .inlinelink, #gate > .hint .inlinelink { display: inline-block; padding: 12px 0; margin: -12px 0; }
-.agecheck .inlinelink { display: inline-block; padding: 6px 0; margin: -6px 0; }
+.agecheck .inlinelink { display: inline-block; padding: 8px 0; margin: -8px 0; }
 dialog.legal { width: min(680px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 2.5px solid var(--edge); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 6px 6px 0 var(--shadow); }
 dialog.legal::backdrop { background: rgb(0 0 0 / .45); }
 dialog.legal .pf-head { position: sticky; top: 0; display: flex; gap: 12px; align-items: center; padding: 14px 18px; background: var(--surface); border-bottom: 2px solid var(--line-strong); }
@@ -1123,8 +1123,16 @@ button.mcard:active { transform: translate(3px, 3px); box-shadow: none; }
 .mcard .mmeta b { font: 700 16px/1.25 var(--body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mcard .mmeta span { font-size: 12.5px; color: var(--muted); line-height: 1.3; overflow-wrap: anywhere; }
 .mcard .mmeta .bad { color: var(--live); font-weight: 600; }
-.mcard .mmeta .msrc { display: block; } .mcard .mmeta .sep { display: none; font-style: normal; }
-@media (max-width: 560px) { .mcard .mmeta .msrc, .mcard .mmeta .sep { display: inline; } }
+.mcard .mmeta .msrc { display: block; overflow: hidden; } .mcard .mmeta .sep { display: none; font-style: normal; }
+/* status and date share a line when they fit; otherwise the whole date drops to the next line and its dot hides off the left edge */
+.mcard .mmeta .pis { display: flex; flex-wrap: wrap; align-items: baseline; margin-left: -12px; }
+.mcard .mmeta .pis > .pi:first-child { padding-left: 12px; }
+.mcard .mmeta .psep { display: inline-block; width: 12px; text-align: center; font-style: normal; }
+.mcard .mmeta .pd { white-space: nowrap; }
+@media (max-width: 560px) {
+  .mcard .mmeta .msrc, .mcard .mmeta .sep, .mcard .mmeta .pis, .mcard .mmeta .psep { display: inline; }
+  .mcard .mmeta .pis { margin-left: 0; } .mcard .mmeta .pis > .pi:first-child { padding-left: 0; } .mcard .mmeta .psep { width: auto; }
+}
 .mcard .chev { width: 18px; height: 18px; color: var(--muted); flex: none; }
 .readers .loadingc { opacity: .7; }
 /* tabs: a 3 by 2 grid on phones, so every tab is in view */
@@ -1162,9 +1170,12 @@ span.vpick.ro { border-style: dashed; background: transparent; color: var(--ink)
 span.vpick.ro.on { border-style: solid; background: var(--surface-2); border-color: var(--line-strong); color: var(--ink); }
 .unballot.armed, .x.armed { white-space: nowrap; min-width: max-content; width: auto !important; padding: 0 10px !important; font: 700 11px var(--body) !important; letter-spacing: .06em; text-transform: uppercase; height: 32px; border-radius: 999px; }
 /* taste map: dots stay inside the line and stack instead of hiding each other */
-.track { height: calc(32px + var(--rows, 0) * 26px); }
-.track .m { left: calc(13px + (100% - 26px) * var(--x, 0)); top: calc(3px + var(--row, 0) * 26px); width: 26px; height: 26px; margin-left: -13px; font-size: 10.5px; letter-spacing: 0; }
-.track .span { left: calc(13px + (100% - 26px) * var(--a, 0)); width: calc((100% - 26px) * var(--w, 0)); }
+.track { height: calc(34px + var(--rows, 0) * 36px); }
+.track .m { box-sizing: border-box; left: calc(15px + (100% - 30px) * var(--x, 0)); top: calc(1px + var(--row, 0) * 36px); width: 30px; height: 30px; margin-left: -15px; font-size: 10.5px; letter-spacing: 0; }
+/* a member stacked under the line hangs from a pin at their spot on it */
+.track .stem { position: absolute; left: calc(15px + (100% - 30px) * var(--x, 0)); top: 16px; width: 2px; margin-left: -1px; height: calc(var(--row, 0) * 36px); background: var(--edge); }
+.track .stem::before { content: ""; position: absolute; left: -2px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--edge); }
+.track .span { left: calc(15px + (100% - 30px) * var(--a, 0)); width: calc((100% - 30px) * var(--w, 0)); }
 /* cards line their buttons up at the bottom */
 .persona { display: flex; flex-direction: column; gap: 12px; }
 .persona .pfopen, .persona .pfbtns { margin-top: auto; }
@@ -1522,21 +1533,46 @@ const I = { x: ICON('<path d="M18 6 6 18M6 6l12 12"/>'), up: ICON('<path d="m5 1
 const colorOf = (i) => `var(${COLORS[i % COLORS.length]})`;
 const INK = ["#fff", "#fff", "#fff", "#fff", "#1d1a12", "#fff", "#1d1a12", "#fff", "#fff", "#1d1a12"];
 const inkOf = (i) => INK[((i % INK.length) + INK.length) % INK.length];
-/* the letters in a member's color dot: one, or two when two members' names start alike */
+/* the letters in a member's color dot. Never the same for two members of a club:
+   1. one letter when nobody else's name starts with it, else the first two letters when they are theirs alone;
+   2. names that share those two letters: first letter + the last word's initial ("Sam B" Sb) or the last letter ("Robin" Rn);
+   3. if that is taken too: first letter + the next free letter of their name, then a number. */
+function iniCodes(names) {
+  const lt = names.map((n) => {
+    const s = String(n == null ? "" : n).trim(), a = Array.from(s).filter((c) => /[\p{L}\p{N}]/u.test(c));
+    return a.length ? a : [Array.from(s)[0] || "?"];
+  });
+  const words = names.map((n) => String(n == null ? "" : n).trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)));
+  const N = lt.length, f = lt.map((a) => a[0].toUpperCase()), out = Array(N).fill(""), taken = new Set();
+  const two = (i) => f[i] + (lt[i][1] || "").toLowerCase();
+  const free = (c) => !taken.has(c.toLowerCase());
+  const take = (i, c) => { out[i] = c; taken.add(c.toLowerCase()); };
+  for (let i = 0; i < N; i++) {
+    const p = f.map((x, j) => j).filter((j) => j !== i && f[j] === f[i]);
+    const c = !p.length || lt[i].length < 2 ? f[i] : !p.some((j) => two(j) === two(i)) ? two(i) : "";
+    if (c && free(c)) take(i, c);
+  }
+  for (let i = 0; i < N; i++) if (!out[i] && lt[i].length > 1) {
+    const w = words[i], last = w.length > 1 ? Array.from(w[w.length - 1]).find((c) => /[\p{L}\p{N}]/u.test(c)) : lt[i][lt[i].length - 1];
+    const c = f[i] + String(last || "").toLowerCase();
+    if (last && free(c)) take(i, c);
+  }
+  for (let i = 0; i < N; i++) if (!out[i]) {
+    let c = lt[i].slice(1).map((x) => f[i] + x.toLowerCase()).find(free);
+    for (let k = 2; !c; k++) if (free(f[i] + k)) c = f[i] + k;
+    take(i, c);
+  }
+  return out;
+}
 let iniMemo = null;
 function ini(r) {
   const sig = readers.map((x) => x.uid + ":" + x.name).join("|");
   if (!iniMemo || iniMemo.sig !== sig) {
-    const names = readers.map((x) => String(x.name || "").trim() || "?"), m = new Map();
-    const two = (n) => n[0].toUpperCase() + (n[1] || "").toLowerCase();
-    readers.forEach((x, i) => {
-      const n = names[i], f = n[0].toUpperCase();
-      const same = names.filter((y, j) => j !== i && y[0].toUpperCase() === f);
-      m.set(x.uid, !same.length ? f : !same.some((y) => two(y) === two(n)) ? two(n) : f + n[n.length - 1].toLowerCase());
-    });
+    const codes = iniCodes(readers.map((x) => x.name)), m = new Map();
+    readers.forEach((x, i) => m.set(x.uid, codes[i]));
     iniMemo = { sig, m };
   }
-  return iniMemo.m.get(r && r.uid) || (String((r && r.name) || "").trim().charAt(0).toUpperCase() || "?");
+  return iniMemo.m.get(r && r.uid) || (Array.from(String((r && r.name) || "").trim())[0] || "?").toUpperCase();
 }
 
 function normTitle(t) {
@@ -2991,14 +3027,15 @@ function render() {
     const ex = clubExtras(r); const nRead = r.books.length + ex.length;
     const rated = r.books.filter((b) => b.rating > 0).length + ex.filter((b) => b.rating > 0).length;
     const pi = pullInfo(r);
-    const src = r.source === "loading" ? "Loading…"
-      : pi.kind === "hand" ? "No Goodreads"
-      : pi.kind === "pasted" ? `Goodreads file${pi.at ? " · " + shortDate(pi.at) : ""}`
-      : pi.kind === "fresh" ? `Goodreads · ${shortDate(pi.at)}`
-      : pi.kind === "stale" ? `<span class="bad">Couldn't update</span> · ${shortDate(pi.at)}`
-      : `<span class="bad">${r.books.length ? "Not updated yet" : "No books yet"}</span>`;
+    const dt = (at) => at ? `<span class="pi pd"><i class="psep"> · </i>${shortDate(at)}</span>` : "";
+    const src = r.source === "loading" ? `<span class="pi">Loading…</span>`
+      : pi.kind === "hand" ? `<span class="pi">No Goodreads</span>`
+      : pi.kind === "pasted" ? `<span class="pi">Goodreads file</span>${dt(pi.at)}`
+      : pi.kind === "fresh" ? `<span class="pi">Goodreads</span>${dt(pi.at)}`
+      : pi.kind === "stale" ? `<span class="pi bad">Couldn't update</span>${dt(pi.at)}`
+      : `<span class="pi bad">${r.books.length ? "Not updated yet" : "No books yet"}</span>`;
     return `<button type="button" class="mcard${r.source === "loading" ? " loadingc" : ""}" data-profile="${esc(r.uid)}" title="${esc(pi.why)}" aria-label="${esc(r.name)}: ${nRead} read, ${rated} rated. Open their page."><span class="dot" style="background:${colorOf(i)};color:${inkOf(i)}" aria-hidden="true">${esc(ini(r))}</span>
-      <span class="mmeta"><b>${esc(r.name)}</b><span>${nRead} read · ${rated} rated<span class="msrc"><i class="sep"> · </i>${src}</span></span></span>${I.chev}</button>`;
+      <span class="mmeta"><b>${esc(r.name)}</b><span>${nRead} read · ${rated} rated<span class="msrc"><i class="sep"> · </i><span class="pis">${src}</span></span></span></span>${I.chev}</button>`;
   }).join("");
   $("#refresh").hidden = !readers.some((r) => r.goodreads && !r.pasted && !r.manual);
   safely(() => renderPersonas(B.ps), "renderPersonas");
@@ -4194,6 +4231,7 @@ function showTab(name, fromUser) {
   setTabH(); queueHints();
   if (name === "ballot" && club) reloadClub();
   if (name === "shelf" && club) { const w = ($("#chartsBody") || {}).clientWidth || 0; if (w && Math.abs(w - chartsW) > 20) renderShelf(); }
+  if (name === "club" && tasteLast) { const w = ($("#tasteMap") || {}).clientWidth || 0; if (w && Math.abs(w - tasteLast.w) > 20) safely(() => renderTaste(tasteLast.ps), "renderTaste"); }
 }
 document.addEventListener("click", (e) => { const m = $("#clubMenu"); if (m && m.open && !e.target.closest("#clubMenu")) m.open = false; });
 { const tb = $("#tabbar"); const edge = () => tb.classList.toggle("atend", tb.scrollLeft + tb.clientWidth >= tb.scrollWidth - 4); tb.addEventListener("scroll", edge, { passive: true }); addEventListener("resize", edge); setTimeout(edge, 0); }
@@ -4218,6 +4256,8 @@ function stickHeads() {
   });
 }
 const queueHeads = () => { if (!headRaf) headRaf = requestAnimationFrame(stickHeads); };
+// the taste map stacks dots by the line's width, so redo it when the width changes (a phone turned sideways)
+addEventListener("resize", () => { clearTimeout(renderTaste.t); renderTaste.t = setTimeout(() => { const w = ($("#tasteMap") || {}).clientWidth || 0; if (tasteLast && w && Math.abs(w - tasteLast.w) > 20) safely(() => renderTaste(tasteLast.ps), "renderTaste"); }, 200); });
 // phones: the two-row tab bar slides away while you scroll down and comes back as soon as you scroll up
 { const tb = $("#tabbar"); const mq = matchMedia("(max-width: 560px)"); let lastY = scrollY, acc = 0;
   const show = () => { if (tb.classList.contains("tbhide")) { tb.classList.remove("tbhide"); queueHeads(); } };
@@ -4285,10 +4325,12 @@ const DIMS = [
   ["era", "Classics", "New releases", "when their books came out"],
   ["trend", "Getting pickier", "Warming up", "recent ratings vs. their usual"]
 ];
+var tasteLast; // the last members drawn and the width used (var: the first render runs before this line)
 function renderTaste(ps) {
   const vals = ps.map((p) => ({ p, d: tasteDims(p) }));
   const shared = [], varied = [];
-  const tw = Math.max(240, (($("#tasteMap") || {}).clientWidth || 640) - 48 - 26); const gap = 28 / tw; // a dot's width, as a share of the line
+  const mapW = ($("#tasteMap") || {}).clientWidth || 0; tasteLast = { ps, w: mapW };
+  const tw = Math.max(200, (mapW || Math.min(innerWidth, 1032) - 70) - 30); const gap = 32 / tw; // a dot's width and a little air, as a share of the line
   $("#tasteMap").innerHTML = vals.length ? `<div class="dims">${DIMS.map(([k, lo, hi, what]) => {
     const pts = vals.filter((v) => v.d[k] != null);
     if (pts.length < 1) return `<div class="dim"><div class="ends"><b>${lo}</b><span>${what}</span><b>${hi}</b></div><span class="na">Not enough data yet for ${what}.</span></div>`;
@@ -4304,6 +4346,7 @@ function renderTaste(ps) {
     for (const v of pts.slice().sort((a, b) => a.d[k] - b.d[k])) { let i = rowEnd.findIndex((x) => v.d[k] - x >= gap); if (i < 0) { i = rowEnd.length; rowEnd.push(0); } rowEnd[i] = v.d[k]; row.set(v, i); }
     return `<div class="dim"><div class="ends"><b>${lo}</b><span>${what}</span><b>${hi}</b></div>
       <div class="track" style="--rows:${Math.max(0, rowEnd.length - 1)}">${pts.length >= 2 ? `<span class="span" style="--a:${mn.toFixed(3)};--w:${(mx - mn).toFixed(3)}"></span>` : ""}
+      ${pts.filter((v) => row.get(v) > 0).map((v) => `<span class="stem" style="--x:${v.d[k].toFixed(3)};--row:${row.get(v)}" aria-hidden="true"></span>`).join("")}
       ${pts.map((v) => `<span class="m" style="--x:${v.d[k].toFixed(3)};--row:${row.get(v)};background:${colorOf(idxOf(v.p.r.uid))};color:${inkOf(idxOf(v.p.r.uid))}" title="${esc(v.p.r.name)}" aria-label="${esc(v.p.r.name)}">${esc(ini(v.p.r))}</span>`).join("")}</div></div>`;
   }).join("")}</div>` : `<div class="empty"><p class="muted">${readers.length ? "The map fills in once members have three rated books, from Goodreads or the Club shelf." : "Add your members above to see where everyone sits."}</p></div>`;
   $("#tasteSummary").innerHTML = vals.length >= 2 ? `<div><span class="label">What you share</span><ul>${shared.map((s) => `<li>${esc(s)}</li>`).join("") || "<li>No strong common leanings yet.</li>"}</ul></div>
