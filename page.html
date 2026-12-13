@@ -281,9 +281,13 @@ details.add[open] .addchev::after { content: "Hide −"; }
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .row > .field { flex: 1 1 220px; min-width: 0; display: grid; gap: 4px; }
 .row > .field.small { flex: 0 1 160px; }
+@media (max-width: 560px) { .row > .field.small { flex: 1 1 100%; } }
+.morepaste > summary { cursor: pointer; width: fit-content; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; list-style: none; padding: 6px 0; }
+.morepaste > summary::-webkit-details-marker { display: none; }
 .hint { font-size: 13px; color: var(--muted); }
 .msg { font-size: 13px; }
 .msg.err { color: var(--warn); }
+input[aria-invalid="true"] { border-color: var(--warn) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent) !important; }
 .msg.ok { color: var(--good); }
 
 /* sections */
@@ -355,6 +359,7 @@ input[type=password]:focus { border-color: var(--edge); outline: none; }
 .pcgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .pcgrid label { display: grid; gap: 6px; }
 #gateCode { font: 500 24px var(--body); height: 52px; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+#gateCode::placeholder { font-size: 17px; letter-spacing: .06em; text-transform: none; }
 .clubbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; }
 .code { font: 500 14px var(--body); letter-spacing: .16em; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-control); padding: 4px 8px; }
 .linkbtn { border: 0; background: none; padding: 0; height: auto; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 2px; }
@@ -392,6 +397,11 @@ section.off { display: none !important; }
 .barow .bainfo { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .barow .bainfo b { overflow-wrap: anywhere; }
 .barow .mxballot { margin: 0; flex: none; }
+.baread { font-size: 13px; }
+.bareadadd { display: grid; gap: 6px; justify-items: end; flex: none; text-align: right; }
+@media (max-width: 560px) { .bareadadd { justify-items: start; text-align: left; } }
+.mswitch { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+.mswitch b { color: var(--ink); }
 .batyped { font-size: 14px; }
 table.votetbl td.t a, .barow .bainfo a { color: inherit; text-decoration: none; }
 table.votetbl td.t a:hover, .barow .bainfo a:hover { text-decoration: underline; }
@@ -439,7 +449,8 @@ table.votetbl td.vcell { padding: 4px 2px; }
   #mxTabs button { padding: 0 6px; font-size: 11px; letter-spacing: .04em; }
   .barow { flex-wrap: wrap; }
   .barow .bainfo { flex-basis: calc(100% - 60px); }
-  .barow .mxballot, .barow > .muted { margin-left: 52px; }
+  .barow .mxballot, .barow > .muted, .barow > .bareadadd { margin-left: 52px; }
+  .barow .bareadadd .mxballot { margin-left: 0; }
 }
 .rshow .dnf { font: 700 11px var(--body); letter-spacing: .06em; }
 #mxWant { margin: 20px 0 28px; }
@@ -604,6 +615,7 @@ button, a.btn { max-width: 100%; text-align: center; justify-content: center; }
 .searchbar input { padding-left: 46px; height: 52px; border-radius: 999px; border: 2.5px solid var(--edge); }
 .findnote { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
 button.armed { background: var(--live) !important; border-color: var(--live) !important; color: #fff !important; box-shadow: 4px 4px 0 var(--shadow) !important; }
+button.linkbtn.armed { padding: 8px 14px !important; min-height: 36px; border-radius: 999px; border: 2px solid var(--live) !important; text-decoration: none !important; }
 .cover.mini { width: 36px; height: 54px; flex: none; }
 .cover.mini .spine { font-size: 7px; padding: 3px; }
 .tcov { display: flex; gap: 12px; align-items: center; }
@@ -688,6 +700,12 @@ svg.quad .pt { cursor: pointer; outline: none; } svg.quad .pt:focus circle + cir
 .toast { position: fixed; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + var(--kb, 0px)); transform: translate(-50%, 16px); opacity: 0; z-index: 30; display: flex; align-items: center; gap: 12px;
   background: #111; color: #fff; border: 2.5px solid #111; border-radius: 16px; box-shadow: 5px 5px 0 var(--gold); padding: 8px 8px 8px 18px; width: max-content; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box; font-size: 15px; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.updbar { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: translateX(-50%); z-index: 31; display: flex; align-items: center; gap: 12px;
+  background: #111; color: #fff; border: 2.5px solid #111; border-radius: 16px; box-shadow: 5px 5px 0 var(--gold); padding: 8px 8px 8px 18px; width: max-content; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box; font-size: 15px; }
+.updbar span { flex: 1 1 auto; min-width: 0; }
+.updbar button { height: 40px; padding: 0 14px; background: #fff; color: #111; border-color: #fff; box-shadow: none; font-size: 12px; flex: none; }
+.updbar button.tx { width: 40px; padding: 0; background: none; color: #fff; border-color: transparent; }
+.updbar button:hover { transform: none; box-shadow: none; }
 @media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .18s ease, transform .18s ease; } }
 .toast span { flex: 1 1 auto; min-width: 0; }
 .toast button { height: 40px; padding: 0 14px; background: #fff; color: #111; border-color: #fff; box-shadow: none; font-size: 12px; flex: none; }
@@ -731,6 +749,9 @@ svg.quad .pt { cursor: pointer; outline: none; } svg.quad .pt:focus circle + cir
 .agecheck input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--ink); }
 .inlinelink { display: inline; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; height: auto; min-height: 0; font: inherit; letter-spacing: normal; text-transform: none; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; border-radius: 0; }
 .inlinelink:hover { text-decoration-thickness: 2px; transform: none; box-shadow: none; }
+/* a bigger tap area for the stand-alone Privacy and terms links, without moving the text */
+footer .inlinelink, #gate > .hint .inlinelink { display: inline-block; padding: 12px 0; margin: -12px 0; }
+.agecheck .inlinelink { display: inline-block; padding: 6px 0; margin: -6px 0; }
 dialog.legal { width: min(680px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 2.5px solid var(--edge); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 6px 6px 0 var(--shadow); }
 dialog.legal::backdrop { background: rgb(0 0 0 / .45); }
 dialog.legal .pf-head { position: sticky; top: 0; display: flex; gap: 12px; align-items: center; padding: 14px 18px; background: var(--surface); border-bottom: 2px solid var(--line-strong); }
@@ -1114,7 +1135,10 @@ button.mcard:active { transform: translate(3px, 3px); box-shadow: none; }
   .tabbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
   .tabbar button { height: 38px; min-width: 0; padding: 0 4px; font-size: 11.5px; letter-spacing: .06em; border: 2px solid var(--line-strong); white-space: nowrap; justify-content: center; }
   .tabbar .wide-tab { display: none; }
+  .tabbar { transition: transform .2s ease; }
+  .tabbar.tbhide { transform: translateY(calc(-100% - 6px)); }
 }
+@media (prefers-reduced-motion: reduce) { .tabbar { transition: none !important; } }
 section, .meetform, #shelfBody, .shelfadd, #voteWho { scroll-margin-top: calc(var(--tabh, 64px) + 12px); }
 /* wide tables: say they scroll, and keep the place */
 .swipehint { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
@@ -1136,7 +1160,7 @@ table.votetbl td.vcell.me { box-shadow: inset 3px 0 0 var(--gold), inset -3px 0 
 span.vpick { cursor: default; }
 span.vpick.ro { border-style: dashed; background: transparent; color: var(--ink); }
 span.vpick.ro.on { border-style: solid; background: var(--surface-2); border-color: var(--line-strong); color: var(--ink); }
-.unballot.armed, .x.armed { width: auto !important; padding: 0 10px !important; font: 700 11px var(--body) !important; letter-spacing: .06em; text-transform: uppercase; height: 32px; border-radius: 999px; }
+.unballot.armed, .x.armed { white-space: nowrap; min-width: max-content; width: auto !important; padding: 0 10px !important; font: 700 11px var(--body) !important; letter-spacing: .06em; text-transform: uppercase; height: 32px; border-radius: 999px; }
 /* taste map: dots stay inside the line and stack instead of hiding each other */
 .track { height: calc(32px + var(--rows, 0) * 26px); }
 .track .m { left: calc(13px + (100% - 26px) * var(--x, 0)); top: calc(3px + var(--row, 0) * 26px); width: 26px; height: 26px; margin-left: -13px; font-size: 10.5px; letter-spacing: 0; }
@@ -1286,9 +1310,9 @@ body.toasting .totop { display: none; }
           <button class="primary" id="addBtn" type="button">Add reader</button>
         </div>
         <p class="msg" id="addMsg" role="status"></p>
-        <p class="hint">No Goodreads? Enter just their name, then rate club books for them on the Club shelf. Goodreads profiles must be public. If loading fails, upload their Goodreads export (a CSV file from Goodreads, My Books, Import and export) below, or paste their RSS feed.</p>
-        <div class="field" style="display:grid;gap:4px"><label class="label" for="addPaste">Paste a feed (optional)</label><textarea id="addPaste" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="&lt;rss … or the widget HTML or the CSV export"></textarea></div>
-        <div class="row"><div class="field"><label class="label" for="addFile">Or upload a file</label><input type="file" id="addFile" accept=".csv,.xml,.rss,.html,.htm,.txt"></div></div>
+        <p class="hint">No Goodreads? Enter just their name, then rate club books for them on the Club shelf. Goodreads profiles must be public to load. If theirs is private, upload their Goodreads export file here instead (on Goodreads: My Books, then Import and export, then Export library).</p>
+        <div class="row"><div class="field"><label class="label" for="addFile">Goodreads export file (optional)</label><input type="file" id="addFile" accept=".csv,.xml,.rss,.html,.htm,.txt"></div></div>
+        <details class="morepaste"><summary>Or paste a Goodreads feed</summary><div class="field" style="display:grid;gap:4px;margin-top:10px"><label class="label" for="addPaste">Paste a feed (optional)</label><textarea id="addPaste" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="The RSS feed from their Goodreads shelf, or the text of the export file"></textarea></div></details>
         <div><button type="button" class="linkbtn" id="addHide">Hide this section</button></div>
       </div>
     </details>
@@ -1336,6 +1360,11 @@ body.toasting .totop { display: none; }
   </section>
 
   <section id="picksEmpty" data-panel="picks" hidden>
+    <div class="sec-head">
+      <span class="label">For your own reading list</span>
+      <h2>Recommended for each member</h2>
+      <p class="muted">Six books for each member that others in the club loved and they haven't read yet.</p>
+    </div>
     <div class="empty" id="picksEmptyBody"></div>
   </section>
   <section id="personSec" data-panel="picks">
@@ -1551,7 +1580,8 @@ const CM = (() => {
   const arr = (x) => Array.isArray(x) ? x : [];
   const num = (x) => typeof x === "number" && isFinite(x) ? x : 0;
   // when an item was last changed in one copy: its clock stamp, else a time the item carries
-  function stampOf(c, id, x) { return Math.max(num(obj(c.clock)[id]), x && typeof x === "object" ? Math.max(num(x.u), num(x.at), num(x.closedAt)) : 0); }
+  // (a meeting's "at" is when it takes place, often in the future, so only its edit time "u" counts)
+  function stampOf(c, id, x) { return Math.max(num(obj(c.clock)[id]), x && typeof x === "object" ? Math.max(num(x.u), id.startsWith("meetings:") ? 0 : num(x.at), num(x.closedAt)) : 0); }
   function goneOf(c, id, legacy) { return Math.max(num(obj(c.gone)[id]), num(legacy)); }
   const tie = (x, y) => J(x) >= J(y) ? x : y;
   function index(list, kf) { const m = new Map(); for (const x of arr(list)) { const k = kf(x); if (k && !m.has(k)) m.set(k, x); } return m; }
@@ -1933,6 +1963,7 @@ const Clubs = {
     const code = (path.match(/^\/club\/([A-Z0-9]+)/) || [])[1] || "";
     const headers = { ...(body ? { "Content-Type": "application/json" } : {}), ...(code && clubKey.get(code) ? { "X-Club-Key": clubKey.get(code) } : {}) };
     const res = await fetch(CONFIG.api + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    noteVersion(res.headers.get("X-Page-Tag"));
     if (res.status === 401 || res.status === 409 || res.status === 410 || res.status === 429) {
       let d = {}; try { d = await res.json(); } catch {}
       if (res.status === 401 && code && code === clubCode && (d.error === "pin" || d.error === "pin-not-set")) lockedOut(code);
@@ -2118,6 +2149,7 @@ function adopt(server) {
   if (!club || !server) return false;
   stampEdits();
   const before = CM.canon(club), roundN = club.round && club.round.n;
+  const hadWin = new Set((club.history || []).map((h) => h && h.n));
   const merged = CM.merge(club, server, clubNow());
   for (const k of Object.keys(club)) if (!(k in merged)) delete club[k];
   for (const [k, v] of Object.entries(merged)) {
@@ -2126,6 +2158,10 @@ function adopt(server) {
   }
   ensureClubShape();
   if (!club.round || club.round.n !== roundN) { votes = {}; votesRound = 0; }
+  // someone else chose the winner: say so, here and now
+  const newWin = (club.history || []).filter((h) => h && h.winner && h.winner.title && !hadWin.has(h.n)).pop();
+  if (newWin) setTimeout(() => { const n = newWin.tally ? newWin.tally[newWin.winner.key || normTitle(newWin.winner.title)] || 0 : 0;
+    toast(`${newWin.winner.title} won the vote${n ? ` with ${n} pick${n === 1 ? "" : "s"}` : ""}. It's now Currently reading.`, { label: "Discussion", run: () => showTab("discuss", true) }); }, 0);
   bookGenres = (club.discover && club.discover.bookGenres) || {};
   const people = applyMembers();
   shadow = JSON.stringify(club);
@@ -2218,6 +2254,23 @@ addEventListener("focus", () => { if (club && Date.now() - lastPoll > 3000) poll
 addEventListener("online", () => { if (!club) return; pollSoon(150); if (clubDirty) pushClub(); });
 for (const ev of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(ev, () => { const idle = Date.now() - lastActive; lastActive = Date.now(); if (club && idle > 60e3) pollSoon(300); }, { passive: true, capture: true });
 // leaving while changes are stuck (offline, or the server refusing) asks first
+/* the site was updated while this page was open: offer a reload, after any unsaved change is saved */
+var pageTag = ""; // var: requests can start before this line runs
+function noteVersion(t) {
+  if (!t) return;
+  if (!pageTag) { pageTag = t; return; }
+  if (t === pageTag || document.getElementById("updBar")) return;
+  const bar = document.createElement("div"); bar.id = "updBar"; bar.className = "updbar"; bar.setAttribute("role", "status");
+  bar.innerHTML = `<span>The site was updated.</span><button type="button" data-updreload>Reload</button><button type="button" class="tx" data-updlater aria-label="Not now">${I.x}</button>`;
+  document.body.appendChild(bar);
+}
+document.addEventListener("click", async (e) => {
+  if (e.target.closest("[data-updlater]")) { const b = document.getElementById("updBar"); if (b) b.remove(); return; }
+  const r = e.target.closest("[data-updreload]"); if (!r) return;
+  r.disabled = true; r.textContent = "Saving…";
+  for (let i = 0; i < 40 && club && (clubDirty || pushing || pushTimer); i++) await new Promise((ok) => setTimeout(ok, 200));
+  location.reload();
+});
 addEventListener("beforeunload", (e) => { if (club && (pushFails || (clubDirty && Date.now() - dirtySince > 4000))) { e.preventDefault(); e.returnValue = ""; } });
 async function saveShelf(r) {
   const sig = shelfSig(r.books);
@@ -2289,7 +2342,7 @@ function gateNote() {
 function showGate(msg) {
   club = null; clubCode = null; readers = []; $("#coverband").innerHTML = ""; $("#tbClub").textContent = "";
   $("#gate").classList.remove("pinmode"); $("#pinPanel").hidden = true; pinFor = null;
-  $("#app").hidden = true; $("#gate").hidden = false;
+  $("#app").hidden = true; $("#gate").hidden = false; scrollTo(0, 0);
   $("#gateMsg").className = "msg" + (msg ? " err" : ""); $("#gateMsg").textContent = msg || "";
   gateNote();
 }
@@ -2417,7 +2470,7 @@ async function submitPin() {
     if (e.status === 410 && e.data.movedTo) { $("#pinGo").disabled = false; showPinGate(e.data.movedTo, "enter"); return; }
     const left = e.data && e.data.left;
     bad(e.data && e.data.error === "wrong-pin" ? `That PIN isn't right.${left == null ? "" : left > 0 ? ` ${left} more ${left === 1 ? "try" : "tries"}, then this club stops taking PINs on new devices for 15 minutes.` : " This club now stops taking PINs on new devices for 15 minutes."}${left != null && left < 3 ? " Devices that are already in aren't affected." : ""}` : e.message);
-    $("#pinIn").select();
+    $("#pinIn").value = ""; $("#pinIn").focus({ preventScroll: true }); // a hidden PIN is retyped anyway; selecting it pops up the phone's text menu
   }
   $("#pinGo").disabled = false;
 }
@@ -2484,6 +2537,7 @@ function followHash() {
 }
 window.addEventListener("popstate", () => {
   if (backPending) { backPending = false; if (pushAfter) { const h = pushAfter; pushAfter = null; try { history.pushState(null, "", h); } catch {} } return; }
+  const lgd = $("#legal"); if (lgd && lgd.open) { popping = true; lgd.close(); popping = false; return; } // Back closes Privacy and terms
   const d = $("#profile"); if (d.open) { popping = true; d.close(); popping = false; return; } // Back closes an open profile
   if (meetEdit) { popping = true; meetEdit = null; renderMeetings(); popping = false; return; } // and an open meeting form
   followHash();
@@ -2550,7 +2604,7 @@ function personality(p) {
     "Young adult": ["Forever Young Reader", "Coming-of-Age Champion"], "Humor": ["Laugh Collector", "Wit Connoisseur"] };
   const FLAG_NOUN = flags.reviewer ? "Critic-in-Residence" : flags.loyal ? "Author Devotee" : flags.truth ? "Truth Seeker" : flags.long ? "Doorstopper Devotee" : flags.classic ? "Old Soul"
     : flags.fresh ? "Trendsetter" : flags.quiet ? "Silent Page-Turner" : flags.contrarian ? "Contrarian" : flags.explorer ? "Wanderer" : "Bookworm";
-  const ADJ = { Generous: ["Starry-Eyed", "Big-Hearted"], Discerning: ["Hard-to-Please", "Exacting"], Opinionated: ["Fiery", "Passionate"], Steady: ["Even-Keeled", "Unflappable"], Balanced: ["Open-Minded", "Fair-Minded"] }[adj];
+  const ADJ = { Generous: ["Starry-Eyed", "Big-Hearted"], Discerning: ["Hard-to-Please", "Exacting"], Opinionated: ["Fiery", "Passionate"], Steady: ["Even-Keeled", "Unflappable"], Balanced: ["Candid", "Straight-Talking"] }[adj];
   const nounKey = (loved && loved.s > 0.15 ? loved.g : topG[0]) || null;
   const nouns = nounKey && G_NOUN[nounKey] ? G_NOUN[nounKey] : [FLAG_NOUN, FLAG_NOUN];
   const titles = [`The ${ADJ[0]} ${nouns[0]}`, `The ${ADJ[1]} ${nouns[1]}`, `The ${ADJ[0]} ${FLAG_NOUN}`, `The ${ADJ[1]} ${FLAG_NOUN}`];
@@ -2592,7 +2646,7 @@ function renderPersonas(ps) {
       ${x.traits.length ? `<div class="chips">${x.traits.map(([k, v]) => `<span class="chip"><b>${esc(k)}</b> · ${esc(v)}</span>`).join("")}</div>` : ""}
       <button type="button" class="pfopen" data-profile="${esc(p.r.uid)}">Open ${esc(p.r.name)}'s profile</button>
     </article>`;
-  }).join("")}</div>` : `<div class="empty"><p class="muted">Personalities appear once a member's shelf loads.</p></div>`;
+  }).join("")}</div>` : `<div class="empty"><p class="muted">${readers.length ? "Each member gets a reading personality once they have three rated books, from Goodreads or the Club shelf." : "Add your members above to see their reading personalities."}</p></div>`;
   const tm = $("#tasteMissing"); if (tm) { const miss = cards.filter((c) => !c.p).map((c) => c.r.name); tm.innerHTML = miss.length ? `Not on the map yet: ${miss.map(esc).join(", ")}. They need 3 star ratings on the Club shelf. <button type="button" class="linkbtn" data-goshelf="1">Rate books</button>` : ""; tm.hidden = !miss.length; }
 }
 
@@ -2925,8 +2979,10 @@ function tableHints() {
 addEventListener("resize", queueHints);
 /* run one part of the page; if it breaks, log it and keep drawing the rest */
 function safely(fn, name) { try { fn(); } catch (e) { console.error("[ONB] " + name + " failed:", e); (window.onbErrors = window.onbErrors || []).push(name + ": " + e.message); } }
+let addAutoOpened = false;
 function render() {
   renderTick++;
+  if (club && !readers.length && !addAutoOpened) { addAutoOpened = true; const ab = $("#addBox"); if (ab) ab.open = true; }
   safely(maybeForecastCheck, "forecastCheck");
   const B = computeBlend();
   safely(() => renderBand(), "renderBand");
@@ -3105,7 +3161,8 @@ function estimateFor(p, item, ps, sim) {
   const b10 = Math.round(+p.base.toFixed(1) * 10);
   const t10 = tenths(scaled, Math.round(+(cap ? raw : value).toFixed(1) * 10) - b10);
   const shown = parts.map((q, i) => ({ d: t10[i] / 10, label: q.label })).filter((q) => q.d !== 0).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
-  const usual = `${p.r.name}'s usual rating ${(b10 / 10).toFixed(1)}★${p.trend && Math.abs(p.recentMean - p.mean) >= 0.2 ? ` (${p.recentMean > p.mean ? "higher" : "lower"} lately)` : ""}`;
+  const bStr = (b10 / 10).toFixed(1), mStr = p.mean.toFixed(1);
+  const usual = `${p.r.name}'s usual rating ${bStr}★${bStr !== mStr ? ` (their average is ${mStr}★; their recent ratings run ${p.recentMean > p.mean ? "higher" : "lower"})` : ""}`;
   const sign = (x) => `${x > 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}`;
   const kind = own ? "read-unrated" : parts.length ? "est" : "guess";
   const why = kind === "guess" ? `${usual}. Nothing else is known about this book yet, so this is only a guess.`
@@ -3156,7 +3213,7 @@ function renderMatrix() {
   safely(renderWant, "want");
   const out = $("#mxOut");
   const ps = ordered().filter(hasTaste).map((r) => profile(r));
-  if (!ps.length) { $("#mxTop").innerHTML = ""; out.innerHTML = `<div class="empty"><p>No shelves are loaded yet.</p></div>`; return; }
+  if (!ps.length) { $("#mxTop").innerHTML = ""; out.innerHTML = $("#mxWant .empty") ? "" : `<div class="empty"><p class="muted">Forecasts appear once members have three rated books, from Goodreads or the Club shelf.</p></div>`; return; }
   const sim = new Map();
   for (let i = 0; i < ps.length; i++) for (let j = 0; j < ps.length; j++) if (i !== j) sim.set(ps[i].r.uid + "~" + ps[j].r.uid, similarity(ps[i], ps[j]));
   const { list, skipped, own, want } = mxItems(); lastMxList = list;
@@ -3188,10 +3245,16 @@ function renderMatrix() {
   setTimeout(fillCovers, 50);
 }
 let lastMxList = [];
-function ballotBtn(k) {
+function ballotAdded(k, title, readBy) {
+  const R = club.round;
+  toast(`Added ${title} to the ballot${readBy && readBy.length ? ` (${listNames(readBy)} ${readBy.length === 1 ? "has" : "have"} read it)` : ""}`, { label: "Undo", run: () => {
+    if (club.round !== R || R.status === "closed") return; const i = R.ballot.findIndex((b) => b.key === k); if (i < 0) return;
+    R.ballot.splice(i, 1); R.removed = R.removed || {}; R.removed[k] = clubNow(); saveClub(); render(); } });
+}
+function ballotBtn(k, label) {
   if (!club || !club.round || !k) return "";
   const added = inBallot(k), locked = club.round.status === "closed";
-  return `<div class="mxballot"><button type="button" class="ballotbtn${added ? " on" : ""}" data-ballot="${esc(k)}" ${added || locked ? "disabled" : ""}><span>${added ? `✓ On<span class="wide-only"> the</span> ballot` : locked ? "Ballot locked" : `+ <span class="wide-only">Add to </span>ballot`}</span></button></div>`;
+  return `<div class="mxballot"><button type="button" class="ballotbtn${added ? " on" : ""}" data-ballot="${esc(k)}" ${added || locked ? "disabled" : ""}><span>${added ? `✓ On<span class="wide-only"> the</span> ballot` : locked ? "Ballot locked" : label ? `+ ${esc(label)}` : `+ <span class="wide-only">Add to </span>ballot`}</span></button></div>`;
 }
 function mxSig(list, ps) { return list.map((x) => x.tkey).join(",") + "|" + ps.map((p) => p.r.uid + ":" + p.r.books.length).join(","); }
 
@@ -3728,9 +3791,11 @@ async function readFile(input) {
   const f = input.files && input.files[0];
   return f ? await f.text() : "";
 }
+["#addName", "#addUrl"].forEach((s) => $(s).addEventListener("input", () => $(s).removeAttribute("aria-invalid")));
 $("#addBtn").addEventListener("click", async () => {
   const msg = $("#addMsg"); msg.className = "msg"; msg.textContent = "";
-  const bad = (t, focus) => { msg.className = "msg err"; msg.textContent = t; if (focus) $(focus).focus(); };
+  ["#addName", "#addUrl"].forEach((s) => $(s).removeAttribute("aria-invalid"));
+  const bad = (t, focus) => { msg.className = "msg err"; msg.textContent = t; if (focus) { $(focus).setAttribute("aria-invalid", "true"); $(focus).setAttribute("aria-describedby", "addMsg"); $(focus).focus(); } };
   const raw = $("#addUrl").value.trim();
   let name = $("#addName").value.replace(/\s+/g, " ").trim().slice(0, 40);
   const pasted = $("#addPaste").value.trim() || await readFile($("#addFile"));
@@ -3904,7 +3969,8 @@ function readerFacts(uid) {
   for (const b of bs) for (const g of p.gOf.get(b) || []) { if (!gm.has(g)) gm.set(g, { name: g, n: 0, rs: [] }); const e = gm.get(g); e.n++; if (b.rating) e.rs.push(b.rating); }
   const genres = [...gm.values()].map((g) => ({ ...g, avg: g.rs.length ? g.rs.reduce((s, v) => s + v, 0) / g.rs.length : 0 })).sort((a, b) => b.n - a.n || b.avg - a.avg);
   const ranks = genreRanks(p);
-  const favGenre = (ranks[0] && ranks[0].s > 0 ? genres.find((g) => g.name === ranks[0].g) : genres[0]) || null;
+  const favLoved = !!(ranks[0] && ranks[0].s > 0);
+  const favGenre = (favLoved ? genres.find((g) => g.name === ranks[0].g) : genres[0]) || null;
   const low = ranks.filter((g) => g.s <= -0.1 && (!favGenre || g.g !== favGenre.name)).pop();
   const leastGenre = low ? genres.find((g) => g.name === low.g) : null;
   const top3 = [...rated].sort((a, b) => b.rating - a.rating || (b.avg || 0) - (a.avg || 0) || (b.added || 0) - (a.added || 0)).slice(0, 3);
@@ -3924,21 +3990,17 @@ function readerFacts(uid) {
   let twin = null;
   for (const q of B.ps) { if (q.r.uid === uid) continue; const s = B.sim.get(uid + "~" + q.r.uid); if (s && (!twin || s.pct > twin.pct)) twin = { r: q.r, pct: s.pct }; }
   return { B, p, r, bs, n, rated, x, ai, mean, sd: p.sd, medPages: p.pagesN >= 3 ? p.medPages : 0, years, medYear: p.medYear, fresh, reviews, lastYear: p.lastYear, authors, favAuthor, repeatShare: p.repeatShare,
-    genres, favGenre, leastGenre, labeled: p.labeled, top3, clubFives, recent, lastHand, clubCount, hotTake, gem, longest, oldest, twin };
+    genres, favGenre, favLoved, leastGenre, labeled: p.labeled, top3, clubFives, recent, lastHand, clubCount, hotTake, gem, longest, oldest, twin };
 }
 function readingType(f) {
   const nowY = new Date().getFullYear(); const L = [];
   L.push(f.years.length >= 3 ? (f.medYear >= nowY - 15 ? ["F", `Fresh: typical book is from ${f.medYear}`] : ["V", `Vintage: typical book is from ${f.medYear}`]) : ["?", "Fresh or Vintage: looking up publish years"]);
   L.push(f.medPages ? (f.medPages < 360 ? ["Q", `Quick reads: typical book is ${f.medPages} pages`] : ["D", `Deep dives: typical book is ${f.medPages} pages`]) : ["?", "Quick or Deep: looking up page counts"]);
-  L.push(f.mean >= 3.75 ? ["W", `Warm rater: ${f.mean.toFixed(1)}★ average`] : ["C", `Critical rater: ${f.mean.toFixed(1)}★ average`]);
+  L.push(f.mean >= 3.75 ? ["W", `Warm rater: ${f.mean.toFixed(1)}★ average (3.75 or more)`] : ["C", `Critical rater: ${f.mean.toFixed(1)}★ average (under 3.75)`]);
   const rp = `${Math.round(f.repeatShare * 100)}% of their books are by authors they've read more than once`;
   L.push(f.repeatShare >= LOYAL ? ["L", `Loyalist: ${rp}`] : ["R", `Roamer: ${rp}`]);
-  const NAMES = { FQWR: "The Sampler", FQWL: "The Comfort Reader", FQCR: "The Quick Judge", FQCL: "The Series Skeptic", FDWR: "The Big-Book Enthusiast", FDWL: "The Saga Devotee", FDCR: "The Heavyweight Critic", FDCL: "The Epic Auditor",
-    VQWR: "The Bookshop Browser", VQWL: "The Classic Comforter", VQCR: "The Old-School Judge", VQCL: "The Canon Keeper", VDWR: "The Time Traveler", VDWL: "The Grand Tour Guide", VDCR: "The Tome Taster", VDCL: "The Literary Archivist" };
   const code = L.map((x) => x[0]).join("");
-  const known = (c) => Object.keys(NAMES).filter((k) => [...c].every((ch, i) => ch === "?" || ch === k[i]));
-  const name = NAMES[code] || (code.includes("?") ? (code[2] === "W" ? "The Warm Heart" : "The Sharp Eye") + (code[3] === "R" ? " Roamer" : " Loyalist") : "The Reader");
-  return { code, name, letters: L, partial: code.includes("?") && known(code).length > 1 };
+  return { code, letters: L, partial: code.includes("?") };
 }
 function manageCard(r) {
   const pi = pullInfo(r);
@@ -3948,6 +4010,7 @@ function manageCard(r) {
   return `<div class="pf-card wide pf-manage"><span class="label">Manage ${esc(r.name)}</span>
     <form class="mrow2" data-pfrename="${esc(r.uid)}"><label class="label" for="pfNameIn" style="flex:1 1 100%">Name</label><input type="text" id="pfNameIn" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(r.name)}"><button type="submit">Save name</button></form>
     <div class="sep"><p style="margin:0">${src}</p>
+      <div class="mrow2"><button type="button" data-goshelf="${esc(r.uid)}">Rate club books for ${esc(r.name)}</button></div>
       <label class="label" for="pfFile">${r.books.length ? "Update their books from a Goodreads export" : "Add their books from a Goodreads export"}</label>
       <input type="file" id="pfFile" accept=".csv,.xml,.rss,.html,.htm,.txt" data-pffile="${esc(r.uid)}">
       <p class="hint" style="margin:0">On Goodreads, open My Books, then Import and export, then Export library, and upload the CSV file. Their Want to Read books come along too.</p></div>
@@ -3993,7 +4056,7 @@ function renderProfile(uid) {
     <div class="pf-card wide"><span class="label">Archetype</span><h3>${esc(arch)}</h3><p class="pf-blurb">${esc(f.ai?.blurb || f.x.line)}</p>
       ${f.x.traits.length ? `<div class="chips">${f.x.traits.map(([k, v]) => `<span class="chip"><b>${esc(k)}</b> · ${esc(v)}</span>`).join("")}</div>` : ""}</div>
     <div class="pf-card wide"><div class="pf-stats">${stat(f.n, "books read")}${stat(f.rated.length, "rated")}${stat(f.mean.toFixed(1) + "★", "average rating")}${stat(Math.round(100 * f.rated.filter((b) => b.rating === 5).length / f.rated.length) + "%", "rated 5★")}${f.medPages ? stat(f.medPages, "pages in a typical book") : ""}</div></div>
-    <div class="pf-stack"><div class="pf-card"><span class="label">Reading type</span><h3>${esc(ty.code)} · ${esc(ty.name)}</h3>
+    <div class="pf-stack"><div class="pf-card"><span class="label">Reading type</span><h3>${esc(ty.code)}</h3>
       <div class="pf-type">${ty.letters.map(([l, d]) => `<div title="${esc(d)}"><b>${l}</b><span>${esc(d)}</span></div>`).join("")}</div>
       ${ty.partial ? `<p class="pf-small">A ? fills in once Open Library finds publish years and page counts.</p>` : ""}</div>
     <div class="pf-card"><span class="label">${f.recent || !f.lastHand ? "Most recent read" : "Last rated on this site"}</span>${(() => { const b = f.recent || f.lastHand; if (!b) return `<p>No books on their shelf yet.</p>`;
@@ -4001,7 +4064,7 @@ function renderProfile(uid) {
       return `<div class="pf-one">${cover({ title: b.title, author: b.author || "", cover: b.cover || "" })}<div><b>${bookA(b)}</b>${b.author ? `<span class="muted">${esc(b.author)}</span>` : ""}<span class="muted">${b.rating ? stars(b.rating) : "Not rated yet"}${when ? ` · ${f.recent ? "on their shelf since" : "rated"} ${esc(when)}` : ""}</span></div></div>`; })()}</div></div>
     <div class="pf-card"><span class="label">Taste</span>
       <div class="pf-facts"><div><span class="label">Favorite author</span><b>${f.favAuthor ? esc(f.favAuthor.name) : "Still deciding"}</b><span>${f.favAuthor ? `${f.favAuthor.n} book${f.favAuthor.n === 1 ? "" : "s"} · ${f.favAuthor.avg.toFixed(1)}★ average` : "needs two rated books by one author"}</span></div>
-      <div><span class="label">Favorite genre</span><b>${f.favGenre ? esc(f.favGenre.name) : "Not looked up yet"}</b><span>${f.favGenre ? `${f.favGenre.n} book${f.favGenre.n === 1 ? "" : "s"}${f.favGenre.avg ? ` · ${f.favGenre.avg.toFixed(1)}★ average` : ""}` : "genres come from Open Library"}</span></div>
+      <div><span class="label">${f.favGenre && !f.favLoved ? "Most-read genre" : "Favorite genre"}</span><b>${f.favGenre ? esc(f.favGenre.name) : "Not looked up yet"}</b><span>${f.favGenre ? `${f.favGenre.n} book${f.favGenre.n === 1 ? "" : "s"}${f.favGenre.avg ? ` · ${f.favGenre.avg.toFixed(1)}★ average` : ""}` : "genres come from Open Library"}</span></div>
       ${f.leastGenre ? `<div><span class="label">Least favorite genre</span><b>${esc(f.leastGenre.name)}</b><span>${f.leastGenre.n} book${f.leastGenre.n === 1 ? "" : "s"} · ${f.leastGenre.avg.toFixed(1)}★ average</span></div>` : ""}</div>
       <span class="label">Genres</span>${genreBars}<span class="label">Most-read authors</span>${authorBars}</div>
     <div class="pf-card"><span class="label">5★ club reads${f.clubFives.length ? ` · ${f.clubFives.length}` : ""}</span>${f.clubFives.length ? `<div class="pf-fives">${f.clubFives.map((x) => `<div class="pf-five">${cover({ title: x.row.title, author: x.row.author || "", cover: x.row.cover || "" }, "mini")}<div><b>${bookA(x.row)}</b>${x.row.author ? `<span class="muted">${esc(x.row.author)}</span>` : ""}</div></div>`).join("")}</div>` : `<p>${f.clubCount ? "None of their club reads got 5 stars yet." : "No club reads rated yet. Add ratings on the Club shelf tab."}</p>`}</div>
@@ -4110,6 +4173,12 @@ let currentTab = "club";
 try { currentTab = sessionStorage.getItem("bookblend:tab") || "club"; if (currentTab === "forecast" || currentTab === "vote") currentTab = "ballot"; } catch {}
 // the tab bar's height, so a section scrolled into view isn't hidden under it
 function setTabH() { const tb = $("#tabbar"); if (tb && tb.offsetHeight) document.documentElement.style.setProperty("--tabh", tb.offsetHeight + "px"); }
+// where the tab bar sits in the page when it isn't stuck to the top (a stuck bar always reports top 0)
+function tabBarTop() {
+  const tb = $("#tabbar"), prev = tb && tb.previousElementSibling; if (!prev) return 0;
+  const ps = getComputedStyle(tb.parentElement), gap = /grid|flex/.test(ps.display) ? parseFloat(ps.rowGap) || 0 : 0;
+  return prev.getBoundingClientRect().bottom + scrollY + gap + (parseFloat(getComputedStyle(tb).marginTop) || 0);
+}
 addEventListener("resize", setTabH);
 function showTab(name, fromUser) {
   if (name === "forecast" || name === "vote") name = "ballot"; // old links
@@ -4119,7 +4188,7 @@ function showTab(name, fromUser) {
   try { sessionStorage.setItem("bookblend:tab", name); } catch {}
   if (clubCode) setHash(clubCode, name, fromUser && changed);
   document.querySelectorAll("#tabbar [data-go]").forEach((b) => { const on = b.dataset.go === name; b.setAttribute("aria-selected", String(on)); if (on && fromUser) b.scrollIntoView({ block: "nearest", inline: "center" }); });
-  if (fromUser) { const tb = $("#tabbar"); const top = tb.getBoundingClientRect().top + scrollY; if (scrollY > top) scrollTo({ top, behavior: "instant" in document.documentElement.style ? "instant" : "auto" }); }
+  if (fromUser) { const top = Math.round(tabBarTop()); if (scrollY > top) scrollTo({ top, behavior: "instant" in document.documentElement.style ? "instant" : "auto" }); }
   document.querySelectorAll("section[data-panel]").forEach((s) => s.classList.toggle("off", s.dataset.panel !== name));
   if (name !== "shelf") shelfFocus = "";
   setTabH(); queueHints();
@@ -4132,8 +4201,9 @@ document.addEventListener("click", (e) => { const m = $("#clubMenu"); if (m && m
   const fill = () => { const c = lg.querySelector(".legalbody"); if (c.dataset.done) return; c.dataset.done = 1;
     c.innerHTML = c.innerHTML.replace("CONTACTLINE", CONFIG.contact ? `Email <a href="mailto:${esc(CONFIG.contact)}">${esc(CONFIG.contact)}</a>.` : "Ask the person who runs your club to pass it on to the site owner.");
     lg.querySelector(".pfback").innerHTML = I.back + " Back"; };
-  document.addEventListener("click", (e) => { if (e.target.closest("[data-legal]")) { e.preventDefault(); fill(); lg.showModal(); lg.querySelector(".pfback").focus(); }
-    else if (e.target.closest("[data-legalclose]") || e.target === lg) lg.close(); }); }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-legal]")) { e.preventDefault(); fill(); if (!lg.open) { lg.showModal(); try { history.pushState({ lg: 1 }, "", location.hash || location.pathname); } catch {} } lg.querySelector(".pfback").focus(); }
+    else if (e.target.closest("[data-legalclose]") || e.target === lg) lg.close(); });
+  lg.addEventListener("close", () => { if (!popping && history.state && history.state.lg) { backPending = true; history.back(); } }); }
 let headRaf = 0;
 function stickHeads() {
   headRaf = 0;
@@ -4148,6 +4218,21 @@ function stickHeads() {
   });
 }
 const queueHeads = () => { if (!headRaf) headRaf = requestAnimationFrame(stickHeads); };
+// phones: the two-row tab bar slides away while you scroll down and comes back as soon as you scroll up
+{ const tb = $("#tabbar"); const mq = matchMedia("(max-width: 560px)"); let lastY = scrollY, acc = 0;
+  const show = () => { if (tb.classList.contains("tbhide")) { tb.classList.remove("tbhide"); queueHeads(); } };
+  addEventListener("scroll", () => {
+    const y = scrollY, dy = y - lastY; lastY = y;
+    if (!mq.matches || document.body.style.overflow === "hidden") { acc = 0; show(); return; }
+    if (y <= tabBarTop() + tb.offsetHeight) { acc = 0; show(); return; }
+    acc = (dy > 0) === (acc > 0) ? acc + dy : dy;
+    if (acc > 24 && !tb.classList.contains("tbhide")) { tb.classList.add("tbhide"); queueHeads(); }
+    else if (acc < -12) show();
+  }, { passive: true });
+  tb.addEventListener("focusin", show);
+  tb.addEventListener("transitionend", queueHeads);
+  if (mq.addEventListener) mq.addEventListener("change", show);
+}
 addEventListener("scroll", queueHeads, { passive: true });
 addEventListener("resize", queueHeads);
 new MutationObserver(queueHeads).observe(document.body, { childList: true, subtree: true });
@@ -4220,7 +4305,7 @@ function renderTaste(ps) {
     return `<div class="dim"><div class="ends"><b>${lo}</b><span>${what}</span><b>${hi}</b></div>
       <div class="track" style="--rows:${Math.max(0, rowEnd.length - 1)}">${pts.length >= 2 ? `<span class="span" style="--a:${mn.toFixed(3)};--w:${(mx - mn).toFixed(3)}"></span>` : ""}
       ${pts.map((v) => `<span class="m" style="--x:${v.d[k].toFixed(3)};--row:${row.get(v)};background:${colorOf(idxOf(v.p.r.uid))};color:${inkOf(idxOf(v.p.r.uid))}" title="${esc(v.p.r.name)}" aria-label="${esc(v.p.r.name)}">${esc(ini(v.p.r))}</span>`).join("")}</div></div>`;
-  }).join("")}</div>` : `<div class="empty"><p class="muted">The map fills in once shelves load.</p></div>`;
+  }).join("")}</div>` : `<div class="empty"><p class="muted">${readers.length ? "The map fills in once members have three rated books, from Goodreads or the Club shelf." : "Add your members above to see where everyone sits."}</p></div>`;
   $("#tasteSummary").innerHTML = vals.length >= 2 ? `<div><span class="label">What you share</span><ul>${shared.map((s) => `<li>${esc(s)}</li>`).join("") || "<li>No strong common leanings yet.</li>"}</ul></div>
     <div><span class="label">Where tastes vary</span><ul>${varied.map((s) => `<li>${esc(s)}</li>`).join("") || "<li>Your tastes are close on every line so far.</li>"}</ul></div>` : "";
 }
@@ -4238,15 +4323,15 @@ document.addEventListener("click", (e) => {
     if (typedHit && !inBallot(typedHit.key)) {
       b.disabled = true; $("#baMsg").className = "msg"; $("#baMsg").textContent = "Checking the title…";
       fixBookName(typedHit.title, typedHit.author).then((f) => {
-        const k = normTitle(f.title) || typedHit.key; const who = readIndex().get(k);
+        const k = normTitle(f.title) || typedHit.key; const all = readIndex().get(k) || []; const who = all.filter((n) => n !== "the club");
         $("#baMsg").textContent = "";
-        if (who || clubHasRead(k)) { $("#baMsg").className = "msg err"; $("#baMsg").textContent = `${who ? who.join(", ") : "The club"} already read ${f.title}, so it can't go on the ballot.`; renderBaResults(); return; }
-        if (!inBallot(k)) { if (!coverInfo.has(k)) coverInfo.set(k, { title: f.title, author: f.author, isbn: "" }); queueCover(k); club.round.ballot.push({ at: clubNow(), key: k, title: f.title, author: f.author || "", id: "", cover: "", pages: (metaOf(k) || {}).p || 0 }); saveClub(); render(); toast(`Added ${f.title} to the ballot`); }
+        if (clubHasRead(k) || all.includes("the club")) { $("#baMsg").className = "msg err"; $("#baMsg").textContent = `Your club already read ${f.title}, so it isn't on the ballot again.`; renderBaResults(); return; }
+        if (!inBallot(k)) { if (!coverInfo.has(k)) coverInfo.set(k, { title: f.title, author: f.author, isbn: "" }); queueCover(k); if (club.round.removed) delete club.round.removed[k]; club.round.ballot.push({ at: clubNow(), key: k, title: f.title, author: f.author || "", id: "", cover: "", pages: (metaOf(k) || {}).p || 0 }); saveClub(); render(); ballotAdded(k, f.title, who); }
       });
       return;
     }
     if (c && c.d) keepFound(c);
-    if (c && !inBallot(c.key)) { if (club.round.removed) delete club.round.removed[c.key]; club.round.ballot.push({ at: clubNow(), key: c.key, title: c.title, author: c.author || "", id: c.id || "", cover: c.cover || "", pages: c.pages || 0 }); saveClub(); render(); }
+    if (c && !inBallot(c.key)) { if (club.round.removed) delete club.round.removed[c.key]; club.round.ballot.push({ at: clubNow(), key: c.key, title: c.title, author: c.author || "", id: c.id || "", cover: c.cover || "", pages: c.pages || 0 }); saveClub(); render(); ballotAdded(c.key, c.title, (readIndex().get(c.key) || []).filter((n) => n !== "the club")); }
     return;
   }
   const cr = e.target.closest("[data-clubread]");
@@ -4279,8 +4364,9 @@ function renderVote() {
   $("#voteState").className = "state " + st;
   $("#voteState").textContent = "Voting is open";
   const voted = readers.filter((r) => picksOf(votes[r.uid]).length);
-  { const bd = $("#voteBadge"); const left = R.ballot.length && voted.length < readers.length; bd.textContent = left ? `${voted.length}/${readers.length}` : "";
-    bd.title = left ? `${voted.length} of ${readers.length} members have picked` : ""; if (left) bd.setAttribute("aria-label", bd.title); else bd.removeAttribute("aria-label"); }
+  { const bd = $("#voteBadge"); const mine = readers.some((r) => r.uid === me()) ? picksOf(votes[me()]).length : -1;
+    const left = R.ballot.length > 0 && (mine >= 0 ? mine === 0 : voted.length < readers.length); bd.textContent = left ? "Vote" : "";
+    bd.title = left ? (mine === 0 ? `You haven't picked yet. ${voted.length} of ${readers.length} members have picked.` : `${voted.length} of ${readers.length} members have picked`) : ""; if (left) bd.setAttribute("aria-label", bd.title); else bd.removeAttribute("aria-label"); }
   const meR = readers.find((r) => r.uid === me()) || null;
   const who = $("#voteWho");
   if (who) who.innerHTML = !R.ballot.length || !readers.length ? "" : !meR && !voteAll
@@ -4420,12 +4506,14 @@ function renderBaResults() {
   const box = $("#baResults"); if (!box || !club) return;
   if (!baQuery) { box.innerHTML = ""; return; }
   const read = readIndex();
-  const btn = (b) => { const who = read.get(b.key); const ours = clubHasRead(b.key);
-    if (who || ours) return `<span class="muted" style="font-size:13px">${who ? `Read by ${esc(who.join(", "))}` : "The club read it"}</span>`;
+  const btn = (b) => { const all = read.get(b.key) || []; const who = all.filter((n) => n !== "the club");
+    if (clubHasRead(b.key) || all.includes("the club")) return `<span class="muted baread">Your club already read this, so it isn't on the ballot again.</span>`;
+    if (who.length && who.length >= readers.length) return `<span class="muted baread">Everyone in the club has read it.</span>`;
+    if (who.length) return `<div class="bareadadd"><span class="muted baread">Read by ${esc(listNames(who))}</span>${ballotBtn(b.key, "Add anyway")}</div>`;
     return ballotBtn(b.key); };
   const rows = baFound.map((b) => `<div class="barow">${cover({ title: b.title, author: b.author, cover: b.cover })}<div class="bainfo"><a href="${esc(bookLink({ ...b, id: b.id || grIdOf(b.key) }))}" target="_blank" rel="noopener noreferrer"><b>${esc(b.title)}</b></a><span class="muted" style="font-size:13px">${esc([b.author, b.year ? String(b.year) : "", b.pages ? b.pages + " pages" : ""].filter(Boolean).join(" · "))}</span>${b.wantWho ? bookInfo({ wantWho: b.wantWho }) : ""}</div>${btn(b)}</div>`).join("");
   const t = baTyped;
-  const typed = t && !baFound.some((b) => b.key === t.key) ? `<p class="batyped muted">Not the right book? ${read.get(t.key) || clubHasRead(t.key) ? `${esc(t.title)} has already been read in the club.` : inBallot(t.key) ? `${esc(t.title)} is on the ballot.` : `<button type="button" class="linkbtn" data-ballot="${esc(t.key)}">Add “${esc(fixLine(t))}” as typed</button>`}</p>` : "";
+  const typed = t && !baFound.some((b) => b.key === t.key) ? `<p class="batyped muted">Not the right book? ${clubHasRead(t.key) || (read.get(t.key) || []).includes("the club") ? `Your club already read ${esc(t.title)}.` : inBallot(t.key) ? `${esc(t.title)} is on the ballot.` : `<button type="button" class="linkbtn" data-ballot="${esc(t.key)}">Add “${esc(fixLine(t))}” as typed</button>`}</p>` : "";
   box.innerHTML = (rows ? `<div class="baresults">${rows}</div>` : "") + typed;
   setTimeout(fillCovers, 50);
 }
@@ -4631,6 +4719,7 @@ function renderMeetings() {
         ${hn || nm.place ? `<p class="muted">${hn ? `<span class="mwho"><i style="background:${colorOf(idxOf(nm.host))}"></i>Hosted by ${esc(hn)}</span>` : ""}${hn && nm.place ? " · " : ""}${nm.place ? esc(nm.place) : ""}</p>` : ""}
         ${nm.notes ? `<p class="mnotes">${esc(nm.notes)}</p>` : ""}
         ${b ? `<div class="mbook">${cover(b, "mini")}<span><span class="label">Discussing</span><a href="${esc(bookLink(b))}" target="_blank" rel="noopener">${esc(b.title)}</a>${b.author ? `<span class="muted">${esc(b.author)}</span>` : ""}</span></div>` : ""}
+        ${(() => { const cur = currentBook(); return cur && (!b || normTitle(b.title) !== cur.key) ? `<p class="mswitch">${b ? `Currently reading is now <b>${esc(cur.title)}</b>.` : `No book set for this meeting.`} <button type="button" class="linkbtn" data-meetusecur="${esc(nm.id)}" aria-label="Discuss ${esc(cur.title)} at this meeting">${b ? "Discuss it at this meeting" : `Discuss ${esc(cur.title)}`}</button></p>` : ""; })()}
         <div class="actions">${d ? `<button class="primary" type="button" data-meetics="${esc(nm.id)}">Add to calendar</button><a class="btn" href="${esc(gcalLink(nm))}" target="_blank" rel="noopener">Google Calendar</a>` : ""}<button type="button" data-meetedit="${esc(nm.id)}">Edit</button><button type="button" data-meetheld="${esc(nm.id)}">We met, rate it</button></div>
       </div></div>`;
   } else h = `<div class="empty"><p class="muted">No meeting planned yet. Set the date, host and book, and everyone can add it to their calendar.</p><div><button class="primary" type="button" data-meetnew>Plan the next meeting</button></div></div>`;
@@ -4697,9 +4786,11 @@ function openMeetForm(m) { meetEdit = m; renderMeetings(); if (!(history.state &
 function closeMeetForm() { meetEdit = null; if (!popping && history.state && history.state.mf) { backPending = true; history.back(); } }
 document.addEventListener("click", (e) => {
   if (!club) return;
-  const t = e.target.closest("[data-meetnew],[data-meetedit],[data-meetcancel],[data-meetheld],[data-meetdel],[data-meetrate],[data-meetold],[data-meetics],[data-mrate]");
+  const t = e.target.closest("[data-meetnew],[data-meetedit],[data-meetcancel],[data-meetheld],[data-meetdel],[data-meetrate],[data-meetold],[data-meetics],[data-mrate],[data-meetusecur]");
   if (!t) return;
   const find = (id) => club.meetings.find((m) => m.id === id);
+  if (t.dataset.meetusecur) { const m = find(t.dataset.meetusecur), cur = currentBook(); if (!m || !cur) return;
+    const c = JSON.parse(JSON.stringify(m)); c.book = bookOf(cur); saveMeeting(c); saveClub(); render(); toast(`The next meeting will discuss ${cur.title}`); return; }
   if (t.dataset.meetnew != null) { openMeetForm({ id: newMeetId(), at: defaultMeetTime(), host: "", place: "", book: bookOf(currentBook()), held: false }); $("#mfDate")?.focus(); return; }
   if (t.dataset.meetcancel != null) { closeMeetForm(); renderMeetings(); return; }
   if (t.dataset.meetedit) { const m = find(t.dataset.meetedit); if (m) { openMeetForm(JSON.parse(JSON.stringify(m))); const f = $("#meetForm"); if (f) { f.scrollIntoView({ block: "center" }); $("#mfDate").focus({ preventScroll: true }); } } return; }
@@ -4774,7 +4865,8 @@ function currentBook() {
 function renderNowReading() {
   const box = $("#nowReading"); if (!box) return;
   const b = currentBook(), nm = nextMeeting();
-  const when = nm && nm.at ? `<span class="muted nextm">Next meeting ${esc(fmtDay(nm.at))}, ${esc(fmtTime(nm.at))} (${untilText(nm.at)})${nm.place ? ` · ${esc(nm.place)}` : ""}${hostName(nm) ? ` · hosted by ${esc(hostName(nm))}` : ""}</span>` : "";
+  const other = nm && nm.book && nm.book.title && b && normTitle(nm.book.title) !== b.key ? nm.book.title : "";
+  const when = nm && nm.at ? `<span class="muted nextm">Next meeting ${esc(fmtDay(nm.at))}, ${esc(fmtTime(nm.at))} (${untilText(nm.at)})${other ? ` · discussing ${esc(other)}` : ""}${nm.place ? ` · ${esc(nm.place)}` : ""}${hostName(nm) ? ` · hosted by ${esc(hostName(nm))}` : ""}</span>` : "";
   box.innerHTML = b || nm ? `<div class="nowread">${b ? cover({ title: b.title, author: b.author || "", cover: b.cover || "" }, "mini") : ""}
     <div class="nowinfo">${b ? `<span class="label">Currently reading</span><b>${esc(b.title)}</b>${b.author ? `<span class="muted">${esc(b.author)}</span>` : ""}` : `<span class="label">Next meeting</span>`}${when}</div>
     <button type="button" class="linkbtn" data-gotab="meet">${nm ? "Meeting details" : "Plan the next meeting"}</button>${b ? `<button type="button" class="linkbtn" data-gotab="discuss">Discussion questions</button>` : ""}</div>` : "";
@@ -4878,7 +4970,7 @@ function renderDiscuss() {
   const picker = `<div class="discpick"><label class="label" for="discBook">${show ? "Questions for another book" : "Which book are you reading?"}</label>
     <div class="discrow"><select id="discBook"><option value="">Choose from the Club shelf</option>${shelf.map((b) => `<option value="${esc(b.key)}"${show && show.key === b.key ? " selected" : ""}>${esc(b.title)}</option>`).join("")}</select>
     <span class="muted">or</span><input type="text" id="discType" aria-label="Another book, as Title by Author" autocomplete="off" enterkeyhint="go" placeholder="Title by Author"><button type="button" id="discSet">Show questions</button></div><p class="msg" id="discMsg3" role="status"></p></div>`;
-  if (!show) { box.innerHTML = `<div class="empty"><p class="muted">When a vote closes, the winner shows up here with questions. You can also choose the book yourself below.</p></div>${picker}`; return; }
+  if (!show) { box.innerHTML = `<div class="empty"><p class="muted">When you choose a winner on the Next book ballot, it shows up here with questions. You can also pick the book yourself below.</p></div>${picker}`; return; }
   const d = (club.discussion || {})[show.key];
   // general questions saved earlier get one try per visit at Claude's version (in case a key was added since)
   if ((!d || (d.from !== "claude" && !discTried.has(show.key))) && !discBusy.has(show.key)) { discTried.add(show.key); setTimeout(() => makeQuestions(show), 0); }
